@@ -9,7 +9,9 @@ set -e
 # `cargo check` is sufficient as it still runs the build script to
 # produce libtpm.a as a side-effect.
 cd "$SRCDIR"
-cargo check --release --locked
+# Cargo's release profile does not define NDEBUG for C. TPM 1.38 needs it
+# to disable deterministic debug key generation.
+CFLAGS="${CFLAGS:+$CFLAGS }-DNDEBUG" cargo check --release --locked
 
 # `build.rs` writes libtpm.a under `OUT_DIR/ms-tpm-20-ref/`, and
 # librun_command.a directly under `OUT_DIR/`.
